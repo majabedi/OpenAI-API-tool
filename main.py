@@ -3,11 +3,12 @@ import openai
 from dotenv import load_dotenv
 
 def get_api_credentials():
-    """Gets the API key and endpoint from the environment variables."""
+    """Gets the API key, endpoint, and model from the environment variables."""
     load_dotenv()
     api_key = os.getenv("OPENAI_API_KEY")
     api_base = os.getenv("OPENAI_API_BASE", "https://api.openai.com/v1")
-    return api_key, api_base
+    model = os.getenv("OPENAI_MODEL", "gpt-3.5-turbo-instruct")
+    return api_key, api_base, model
 
 def read_text_file(filepath):
     """Reads the content of a text file."""
@@ -20,7 +21,7 @@ def read_text_file(filepath):
 def main():
     """Main function to run the script."""
     # Get the API key
-    api_key, api_base = get_api_credentials()
+    api_key, api_base, model = get_api_credentials()
     if not api_key:
         print("Error: OPENAI_API_KEY environment variable not set.")
         return
@@ -51,7 +52,7 @@ def main():
     try:
         client = openai.OpenAI(api_key=api_key, base_url=api_base)
         response = client.completions.create(
-            model="gpt-3.5-turbo-instruct",
+            model=model,
             prompt=prompt,
             max_tokens=1024,
             n=1,
